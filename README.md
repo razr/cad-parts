@@ -17,7 +17,7 @@ cad-parts/
 │   ├── robotiq-hand-e/                      # Robotiq Hand-E adaptive gripper & UR coupling models
 │   └── ur-accessories/                      # Threaded M8 wrist connector dust cap & UR control box key
 ├── sensors/
-│   └── orbbec-gemini-335/                   # Orbbec Gemini 335 stereo RGB-D camera STEP & STL models
+│   └── orbbec-gemini-335Lg/                # Orbbec Gemini 335Lg stereo RGB-D camera STEP & STL models
 └── workcells/
     ├── vap-demonstrator/                    # VAP demonstrator acrylic base plate & calibration blocks
     └── ur-steel-pedestal/                   # JUGARD+KÜNSTNER 780x780x815 mm steel pedestal & GD-60F casters
@@ -38,7 +38,7 @@ cad-parts/
 * **[Universal Robots Accessories](robotics/ur-accessories/):** Threaded **M8 × 1.0** wrist connector dust cap and **3 mm / 5 mm double-bit** Rittal cabinet key for UR control boxes.
 
 ### Sensors
-* **[Orbbec Gemini 335 Stereo Depth Camera](sensors/orbbec-gemini-335/):** Official vendor STEP model and STL mesh for the Orbbec Gemini 335 active stereo RGB-D camera (`60.5 mm` asymmetric rear M4 mounting pattern).
+* **[Orbbec Gemini 335Lg Stereo Depth Camera](sensors/orbbec-gemini-335Lg/):** Official vendor STEP model and STL mesh for the Orbbec Gemini 335Lg active stereo RGB-D camera (`60.5 mm` asymmetric rear M4 mounting pattern).
 
 ### Workcells
 * **[VAP Demonstrator Workcell](workcells/vap-demonstrator/):** Machined `14" × 36" × 0.5"` (`355.6 mm × 914.4 mm × 12.7 mm`) acrylic base plate with counterbored M4 mounting patterns, plus the VAP calibration sphere pedestal and slider grip block.

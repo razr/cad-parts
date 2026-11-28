@@ -12,11 +12,11 @@ robotiq-hand-e/
 ├── step/
 │   ├── io_coupling_ur_cb.step        # UR CB-Series mechanical & electrical coupling
 │   ├── hand_e_no_fingertips.step     # Main gripper body with sliding jaw holders
-│   └── hand_e_fingertip.step         # Single symmetrical fingertip (use ×2, second rotated 180°)
+│   └── hand_e_finger.step              # Single symmetrical fingertip (use ×2, second rotated 180°)
 └── stl/
     ├── io_coupling_ur_cb.stl
     ├── hand_e_no_fingertips.stl
-    └── hand_e_fingertip.stl
+    └── hand_e_finger.stl
 ```
 
 ---
@@ -29,7 +29,7 @@ robotiq-hand-e/
 | | **Grip Force** | **20 N – 130 N** | Programmable force control |
 | | **Payload (Form-Fit / Friction)** | **5.0 kg** / **3.0 kg** | Recommended maximum payload |
 | | **Outer Diameter / Weight** | **Ø 75.0 mm** / **~1.0 kg** | Compact cylindrical housing |
-| **Fingertip Interface** | **Mounting Pattern (Per Jaw)** | **2 × M3** screws + alignment slot | Both left and right fingertips are identical (`hand_e_fingertip.step` rotated **180°** around Z for the second jaw) |
+| **Fingertip Interface** | **Mounting Pattern (Per Jaw)** | **2 × M3** screws + alignment slot | Both left and right fingertips are identical (`hand_e_finger.step` rotated **180°** around Z for the second jaw) |
 | **UR CB I/O Coupling** | **Robot Flange Standard** | **ISO 9409-1-50-4-M6** | **Ø 50.0 mm** BCD (`4 × M6` bolts + `Ø 6.0 mm` dowel pin) |
 | | **Electrical Interface** | **M12** side connector | Connects gripper power & RS-485/I/O directly to UR5 CB3 wrist |
 
@@ -43,4 +43,4 @@ When combining this gripper with the **[UR5 Adjustable Camera Mount](../ur5-came
 2. **Camera Mount Housing (`Part 1`)** (`22.0 mm` collar + `8.0 mm` male pilot boss)
 3. **Robotiq UR CB I/O Coupling** (`io_coupling_ur_cb.step`)
 4. **Robotiq Hand-E Gripper Body** (`hand_e_no_fingertips.step`)
-5. **2 × Fingertips** (`hand_e_fingertip.step` at `0°` and `180°`)
+5. **2 × Fingertips** (`hand_e_finger.step` at `0°` and `180°`)

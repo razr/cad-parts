@@ -16,12 +16,13 @@ ur5-camera-mount/
 │   ├── part2_male_connecting_link.scad
 │   ├── part3_female_connecting_link.scad
 │   ├── part4_camera_bracket.scad
-│   └── assembly.scad
+│   └── ur5_camera_mount_assembly.scad
 └── stl/
     ├── part1_ur5_flange_housing.stl
     ├── part2_male_connecting_link.stl
     ├── part3_female_connecting_link.stl
-    └── part4_camera_bracket.stl
+    ├── part4_camera_bracket.stl
+    └── ur5_camera_mount_assembly.stl
 ```
 
 ---
