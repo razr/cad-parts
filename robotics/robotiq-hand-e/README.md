@@ -13,11 +13,24 @@ robotiq-hand-e/
 │   ├── io_coupling_ur_cb.step        # UR CB-Series mechanical & electrical coupling
 │   ├── hand_e_no_fingertips.step     # Main gripper body with sliding jaw holders
 │   └── hand_e_finger.step              # Single symmetrical fingertip (use ×2, second rotated 180°)
+├── urdf/
+│   └── io-coupling-ur-cb.xacro       # ROS description of the UR CB coupling
 └── stl/
     ├── io_coupling_ur_cb.stl
     ├── hand_e_no_fingertips.stl
     └── hand_e_finger.stl
 ```
+
+---
+
+## ROS Description (`urdf/`)
+
+`urdf/io-coupling-ur-cb.xacro` defines the macro `io_coupling_ur_cb` (package `cad_parts_description`, built from this
+repository) for the UR CB coupling. Its **Ø 63 mm** recess (**3 mm** deep) takes the male boss of the part below (the
+[camera mount](../ur5-camera-mount/)) and the boss bottoms on its floor; the coupling is turned by `-90°` so its
+**Ø 6 mm** pin hole (at `90°` in the file) lies on the pin line. Frames: `io_coupling_link` and `io_coupling_hand_link`
+(the floor of the Hand-E pocket). The Hand-E itself is not described here: use Robotiq's `robotiq_description`, which
+has the moving fingers. The order of the whole stack is in `ros/urdf/ur-wrist-stack.xacro`.
 
 ---
 

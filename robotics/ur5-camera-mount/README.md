@@ -17,6 +17,8 @@ ur5-camera-mount/
 │   ├── part3_female_connecting_link.scad
 │   ├── part4_camera_bracket.scad
 │   └── ur5_camera_mount_assembly.scad
+├── urdf/
+│   └── ur5-camera-mount.xacro        # ROS description: mount on the UR wrist + RealSense D455
 └── stl/
     ├── part1_ur5_flange_housing.stl
     ├── part2_male_connecting_link.stl
@@ -24,6 +26,20 @@ ur5-camera-mount/
     ├── part4_camera_bracket.stl
     └── ur5_camera_mount_assembly.stl
 ```
+
+---
+
+## ROS Description (`urdf/`)
+
+`urdf/ur5-camera-mount.xacro` defines the macro `ur5_camera_mount` (package `cad_parts_description`, built from this
+repository): `ur5_camera_mount_assembly.stl` on a UR tool flange (`parent`, normally `tool0`) and a RealSense **D455**
+on the bracket. It is made for the assembly as printed in `ur5_camera_mount_assembly.stl` (arm `45°`, bracket `0°`).
+
+* The UR wrist (male, **Ø 63 mm**) goes into Part 1's **Ø 63.5 × 6 mm** skirt, so the flange face is **6 mm** above the part's bottom face.
+* The **Ø 6 mm** dowel pin through the flange sets the rotation: Part 1's `0°` hole (in line with the lug) is the pin line, the `+x` of `parent` (`pin_yaw` turns it).
+* The D455 lies on the crossbar face without the tongue (**95 mm** M4 pitch = the bracket's `±47.5 mm` holes), looks along the tool axis and away from the robot.
+* Frames: `camera_mount_link` (the part's origin), `camera_mount_boss_link` (end of the **Ø 63 × 8 mm** male boss, where the next part seats) and the camera's links.
+* The part is drawn only, with no collision geometry.
 
 ---
 

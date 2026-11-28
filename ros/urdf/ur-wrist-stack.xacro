@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<!-- What sits on a Universal Robots wrist, in the order it is stacked (male part into female part):
+
+       UR wrist 3 / tool flange (male)            parent frame, tool0
+         -> UR5 camera mount + RealSense D455      robotics/ur5-camera-mount/urdf
+         -> Robotiq UR CB I/O coupling             robotics/robotiq-hand-e/urdf
+         -> Robotiq Hand-E                         Robotiq's own description, attached by the caller to
+                                                   ${prefix}gripper_mount_link
+
+     A Ø6 dowel pin through the stack fixes the rotation of every part about the tool axis; the +x of the
+     parent frame is the pin line (pin_yaw turns it). Each part's xacro says how it seats; this file only
+     puts them in order and adds the Hand-E's own spigot (5.1 mm from Robotiq's base frame to the end of the
+     spigot, on the pocket floor). gripper_mount_link is the Hand-E base frame; hand_yaw is the Hand-E's
+     rotation about the tool axis from the pin line (0 keeps the fingers closing along it).
+
+     With the Hand-E on it the tcp (0.1325 m past the Hand-E base) is 0.1726 m from tool0. -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find cad_parts_description)/robotics/ur5-camera-mount/urdf/ur5-camera-mount.xacro" />
+  <xacro:include filename="$(find cad_parts_description)/robotics/robotiq-hand-e/urdf/io-coupling-ur-cb.xacro" />
+
+  <xacro:macro name="ur_wrist_stack" params="parent prefix:='' camera_name:=camera pin_yaw:=0.0 hand_yaw:=0.0">
+
+    <xacro:ur5_camera_mount parent="${parent}" prefix="${prefix}" camera_name="${camera_name}" pin_yaw="${pin_yaw}" />
+    <xacro:io_coupling_ur_cb parent="${prefix}camera_mount_boss_link" prefix="${prefix}" />
+
+    <joint name="${prefix}gripper_mount_joint" type="fixed">
+      <parent link="${prefix}io_coupling_hand_link" />
+      <child link="${prefix}gripper_mount_link" />
+      <origin xyz="0 0 0.0051" rpy="0 0 ${hand_yaw}" />
+    </joint>
+    <link name="${prefix}gripper_mount_link" />
+
+  </xacro:macro>
+</robot>

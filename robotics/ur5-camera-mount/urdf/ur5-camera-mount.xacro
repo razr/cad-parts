@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<!-- The UR5 adjustable camera mount (this folder's scad/ and stl/) on a Universal Robots wrist, with an
+     Intel RealSense D455 on its bracket. The mesh is ur5_camera_mount_assembly.stl, the assembly made with the
+     arm at 45 deg and the bracket parallel to the flange; the camera pose below is for that assembly.
+
+     Fit: the UR wrist (male, Ø63) goes into Part 1's Ø63.5 x 6 mm skirt, so the tool flange face (the
+     parent frame, tool0) is 6 mm above the part's bottom face. A Ø6 dowel pin through the flange fixes the
+     rotation: Part 1's hole at 0 deg (in line with its lug) is the flange's pin hole, which is the +x of the
+     parent frame (pin_yaw turns it).
+
+     Frames: ${prefix}camera_mount_link (the part's origin: bottom face, tool axis z, lug along +x),
+             ${prefix}camera_mount_boss_link (the end of the Ø63 x 8 male boss, where the next part's female
+             side seats), and the camera's own links named after camera_name.
+     The part is drawn only: no collision geometry. Units of the stl files are mm. -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find realsense2_description)/urdf/_d455.urdf.xacro" />
+
+  <xacro:macro name="ur5_camera_mount" params="parent prefix:='' camera_name:=camera pin_yaw:=0.0">
+
+    <xacro:property name="flange_in_part1" value="0.006" />       <!-- skirt depth -->
+    <xacro:property name="boss_top_in_part1" value="0.030" />     <!-- 22 mm collar + 8 mm boss -->
+
+    <joint name="${prefix}camera_mount_joint" type="fixed">
+      <parent link="${parent}" />
+      <child link="${prefix}camera_mount_link" />
+      <origin xyz="0 0 ${-flange_in_part1}" rpy="0 0 ${pin_yaw}" />
+    </joint>
+    <link name="${prefix}camera_mount_link">
+      <visual>
+        <geometry>
+          <mesh filename="package://cad_parts_description/robotics/ur5-camera-mount/stl/ur5_camera_mount_assembly.stl" scale="0.001 0.001 0.001" />
+        </geometry>
+        <material name="${prefix}camera_mount_grey"><color rgba="0.45 0.47 0.50 1" /></material>
+      </visual>
+    </link>
+
+    <joint name="${prefix}camera_mount_boss_joint" type="fixed">
+      <parent link="${prefix}camera_mount_link" />
+      <child link="${prefix}camera_mount_boss_link" />
+      <origin xyz="0 0 ${boss_top_in_part1}" rpy="0 0 0" />
+    </joint>
+    <link name="${prefix}camera_mount_boss_link" />
+
+    <!-- The camera goes on the crossbar face without the tongue. With the arm at 45 deg the bracket's centre
+         is at (61.5 + 70 cos 45, 0) mm and that face at z = 78.5 mm (the bracket stays parallel to the
+         flange). The D455's rear face (its two M4 holes, 95 mm apart, are the bracket's +-47.5 mm holes) lies
+         on it; the camera looks along the tool axis, away from the robot, its width along the bracket's long
+         axis (y), its up towards the tool axis (-x). The bottom-screw frame is at the camera's bottom. -->
+    <xacro:property name="arm_angle" value="${pi/4}" />
+    <xacro:property name="bracket_centre_x" value="${0.0615 + 0.070 * cos(arm_angle)}" />
+    <xacro:property name="bracket_face_z" value="0.0785" />
+    <xacro:property name="d455_height" value="0.029" />
+    <xacro:property name="d455_back_to_screw" value="0.0102" />     <!-- rear face behind the bottom-screw frame -->
+    <xacro:sensor_d455 parent="${prefix}camera_mount_link" name="${camera_name}" use_nominal_extrinsics="false">
+      <origin xyz="${bracket_centre_x + d455_height / 2} 0 ${bracket_face_z + d455_back_to_screw}" rpy="0 ${-pi/2} 0" />
+    </xacro:sensor_d455>
+
+  </xacro:macro>
+</robot>

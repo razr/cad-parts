@@ -23,6 +23,13 @@ cad-parts/
     └── ur-steel-pedestal/                   # JUGARD+KÜNSTNER 780x780x815 mm steel pedestal & GD-60F casters
 ```
 
+## ROS Package `cad_parts_description`
+
+The repository is also a ROS 2 package (`package.xml` and `CMakeLists.txt` in the root). Each part that sits on a
+robot keeps its ROS description in a `urdf/` folder next to its `step/`, `scad/` and `stl/` folders; the package
+installs them under the same paths. `ros/urdf/ur-wrist-stack.xacro` puts them in order on a UR tool flange:
+UR flange → [camera mount](robotics/ur5-camera-mount/) (+ RealSense D455) → [UR CB coupling](robotics/robotiq-hand-e/) → Robotiq Hand-E.
+
 ## Helper Scripts
 
 * **Compile `.scad` & `.step` → `.stl`:** `./scripts/render_stl.sh <target-folder>`
