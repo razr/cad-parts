@@ -1,13 +1,20 @@
-# UR5 Wrist Stack: Camera Mount, UR Coupling, Hand-E and RealSense D455
+# UR5 Wrist Stack: Camera Mount, UR Coupling, Hand-E and a Depth Camera
 
-One **STL** of everything that sits on the **Universal Robots UR5** tool flange (`ISO 9409-1-50-4-M6`), in the
-order it is stacked, male part into female part:
+One **STL** per camera of everything that sits on the **Universal Robots UR5** tool flange (`ISO 9409-1-50-4-M6`),
+in the order it is stacked, male part into female part:
 
 1. **UR tool flange** (the UR wrist, **Ø 63 mm** male)
 2. **[UR5 Adjustable Camera Mount](../ur5-camera-mount/)** with its arm and bracket (`ur5_camera_mount_assembly.stl`)
 3. **[Robotiq UR CB I/O Coupling](../robotiq-hand-e/)** (`io_coupling_ur_cb.stl`)
 4. **Robotiq Hand-E** gripper with its two fingers, open
-5. **[Intel RealSense D455](../../sensors/intel-realsense-d455/)** on the bracket
+5. **A depth camera** on the bracket, one of the two the mount takes:
+
+| Camera | Assembly | State |
+| :--- | :--- | :--- |
+| **[Intel RealSense D455](../../sensors/intel-realsense-d455/)** | `stl/ur5_wrist_stack_realsense_d455_assembly.stl` | done (below) |
+| **[Orbbec Gemini 335Lg](../../sensors/orbbec-gemini-335Lg/)** | `stl/ur5_wrist_stack_orbbec_gemini_335Lg_assembly.stl` | not made yet: its holes on the bracket (`−37.5 mm` datum hole, `+23.0 mm` slot, `60.5 mm`) are asymmetric, so its place on the crossbar has to be worked out from its mesh first |
+
+Everything below is the RealSense D455 variant.
 
 ---
 
@@ -17,7 +24,7 @@ order it is stacked, male part into female part:
 ur5-wrist-stack/
 ├── README.md
 └── stl/
-    └── ur5_wrist_stack_assembly.stl    # all six meshes, merged (280,108 faces, 14 MB)
+    └── ur5_wrist_stack_realsense_d455_assembly.stl    # all six meshes, merged (280,108 faces, 14 MB)
 ```
 
 ---
@@ -54,10 +61,10 @@ from what RViz draws.
 
 ```bash
 # 1. the description (ROS 2 lyrical; packages cad_parts_description, robotiq_description, realsense2_description)
-xacro ros/urdf/ur-wrist-stack-with-hande.xacro > robot.urdf
+xacro ros/urdf/ur-wrist-stack-realsense-d455-with-hande.xacro > robot.urdf
 
 # 2. the STL (pip install numpy trimesh pycollada)
-scripts/urdf_to_stl.py robot.urdf tool0 robotics/ur5-wrist-stack/stl/ur5_wrist_stack_assembly.stl \
+scripts/urdf_to_stl.py robot.urdf tool0 robotics/ur5-wrist-stack/stl/ur5_wrist_stack_realsense_d455_assembly.stl \
     --package cad_parts_description=/opt/ros/lyrical/share/cad_parts_description \
     --package realsense2_description=/opt/ros/lyrical/share/realsense2_description \
     --package robotiq_description=/opt/ros/lyrical/share/robotiq_description

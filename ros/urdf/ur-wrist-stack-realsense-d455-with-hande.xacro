@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
-<!-- The wrist stack (ur-wrist-stack.xacro) with a Robotiq Hand-E on it, on a bare tool0 link: the input of
-     scripts/urdf_to_stl.py for robotics/ur5-wrist-stack. The Hand-E is Robotiq's own description
+<!-- The wrist stack (ur-wrist-stack.xacro) with the RealSense D455 on its bracket and a Robotiq Hand-E on it, on a
+     bare tool0 link: the input of scripts/urdf_to_stl.py for robotics/ur5-wrist-stack (the D455 variant). The Hand-E is Robotiq's own description
      (robotiq_description, with the moving fingers), not the CAD files of this repository.
-       xacro ur-wrist-stack-with-hande.xacro > robot.urdf
-       scripts/urdf_to_stl.py robot.urdf tool0 ur5_wrist_stack_assembly.stl, with the package directories
+       xacro ur-wrist-stack-realsense-d455-with-hande.xacro > robot.urdf
+       scripts/urdf_to_stl.py robot.urdf tool0 ur5_wrist_stack_realsense_d455_assembly.stl, with the package directories
        (see robotics/ur5-wrist-stack/README.md) -->
 <robot name="ur_wrist_stack_with_hande" xmlns:xacro="http://ros.org/wiki/xacro">
   <xacro:include filename="$(find cad_parts_description)/ros/urdf/ur-wrist-stack.xacro" />

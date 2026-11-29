@@ -15,7 +15,7 @@ cad-parts/
 ├── robotics/
 │   ├── ur5-camera-mount/                    # Indexed eye-in-hand camera mount for UR5 (RealSense & Orbbec)
 │   ├── vention-iso50-to-iso80-adaptor/      # Vention ISO 50 to ISO 80 tool flange adaptor (MO-GR-015-0080)
-│   ├── ur5-wrist-stack/                     # The whole UR5 wrist in one STL: camera mount, coupling, Hand-E and RealSense D455
+│   ├── ur5-wrist-stack/                     # The whole UR5 wrist in one STL per camera: camera mount, coupling, Hand-E and a RealSense D455 (Orbbec to follow)
 │   ├── robotiq-hand-e/                      # Robotiq Hand-E adaptive gripper & UR coupling models
 │   └── ur-accessories/                      # Threaded M8 wrist connector dust cap & UR control box key
 ├── sensors/
@@ -48,7 +48,7 @@ UR flange → [camera mount](robotics/ur5-camera-mount/) (+ RealSense D455) → 
 * **[Robotiq Hand-E Adaptive Gripper](robotics/robotiq-hand-e/):** Vendor STEP models and STL meshes for the Robotiq Hand-E parallel gripper (`50 mm` stroke), symmetrical fingertips, and UR tool flange coupling.
 * **[Universal Robots Accessories](robotics/ur-accessories/):** Threaded **M8 × 1.0** wrist connector dust cap and **3 mm / 5 mm double-bit** Rittal cabinet key for UR control boxes.
 
-* **[UR5 Wrist Stack](robotics/ur5-wrist-stack/):** One STL of everything on the UR5 tool flange: the camera mount, the Robotiq UR coupling, the Hand-E with its fingers and a RealSense D455, generated from the ROS description (`urdf_to_stl.py`).
+* **[UR5 Wrist Stack](robotics/ur5-wrist-stack/):** One STL per camera of everything on the UR5 tool flange: the camera mount, the Robotiq UR coupling, the Hand-E with its fingers and a depth camera (RealSense D455 done, Orbbec Gemini 335Lg to follow), generated from the ROS description (`urdf_to_stl.py`).
 
 ### Sensors
 * **[Intel RealSense D455](sensors/intel-realsense-d455/):** The mesh of the D455 depth camera as shipped with `realsense-ros` (`124 × 29 × 26 mm`, Apache-2.0).
