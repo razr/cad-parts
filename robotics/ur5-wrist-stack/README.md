@@ -50,8 +50,12 @@ measured between the two meshes, the rim and the raised features inside it touch
 (within 0.3 mm). The Hand-E's Ø 63 mm centring ring, 5.1 mm long, is then 2.2 mm deeper than the coupling's 2.9 mm
 pocket, so the two vendor meshes overlap there: one of them is not exact. The rotation about the tool axis is fixed by
 the Ø 6 mm dowel pin: the lug of the mount is `+x`, the coupling is turned by −90° so its pin hole lies on the same
-line, the Hand-E's fingers close along `x`, and the D455 is rolled with its top toward the tool axis. Check these
+line, the Hand-E is turned by **+90°** (see below), so its fingers close along `y`, and the D455 is rolled with its top toward the tool axis. Check these
 against the real stack before relying on the numbers.
+
+**The Hand-E is turned 90° on the coupling.** Robotiq's STEP lists four mounting screws for the Hand-E. At 90° (or 270°) all four meet the coupling's four Ø4.2 mm holes; at 0° or 180° only one does (measured between the two meshes: the six screw bosses of the Hand-E at r = 30 mm, 60° apart, against the coupling's holes). 90° and 270° fit alike, because the screw pattern is symmetric under a half turn; I took +90°. With that, the fingers close along `y`, across the long side of the camera bracket. Check the direction (90° or 270°) against the real parts.
+
+**The 10-pin connectors do not coincide in these meshes.** The coupling has a block of 10 contacts, 2 columns × 5 rows at 2.54 mm, within 18 mm of the axis. The Hand-E's mating face has two strips of 5 contacts at 4.5 mm, 19 to 34 mm from the axis, 28.5 mm apart; its STEP names no connector and the mesh has no socket at 2.54 mm pitch at any depth. No rotation makes them meet, so the Hand-E's connector is not drawn in the file as the coupling's counterpart.
 
 ---
 
