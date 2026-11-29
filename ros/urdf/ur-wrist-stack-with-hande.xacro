@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- The wrist stack (ur-wrist-stack.xacro) with a Robotiq Hand-E on it, on a bare tool0 link: the input of
+     scripts/urdf_to_stl.py for robotics/ur5-wrist-stack. The Hand-E is Robotiq's own description
+     (robotiq_description, with the moving fingers), not the CAD files of this repository.
+       xacro ur-wrist-stack-with-hande.xacro > robot.urdf
+       scripts/urdf_to_stl.py robot.urdf tool0 ur5_wrist_stack_assembly.stl, with the package directories
+       (see robotics/ur5-wrist-stack/README.md) -->
+<robot name="ur_wrist_stack_with_hande" xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="$(find cad_parts_description)/ros/urdf/ur-wrist-stack.xacro" />
+  <xacro:include filename="$(find robotiq_description)/urdf/robotiq_hand_e_macro.urdf.xacro" />
+
+  <link name="tool0" />
+  <xacro:ur_wrist_stack parent="tool0" camera_name="camera" />
+  <xacro:robotiq_gripper name="hande" prefix="" parent="gripper_mount_link" use_fake_hardware="true"
+                         mock_sensor_commands="false" com_port="/dev/null" baudrate="115200" stroke="0.050">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </xacro:robotiq_gripper>
+</robot>

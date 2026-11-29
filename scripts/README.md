@@ -64,3 +64,21 @@ deactivate
 * **OpenSCAD (`*/scad/*.scad`):** Compiles every `.scad` file into `../stl/<name>.stl`.
 * **STEP (`*/step/*.step` & `*.stp`):** Tessellates B-Rep STEP models into `../stl/<name>.stl` (`tolerance=0.1`, `angularTolerance=0.2`) for fast slicing and GitHub 3D previewing.
 
+
+---
+
+## URDF to STL (`urdf_to_stl.py`)
+
+Merges the visual meshes below one link of a URDF into a single `.stl` (millimetres, in the frame of that link), each
+mesh placed as the URDF places it, every joint at zero (or at `--joint NAME=VALUE`). Used for
+[`robotics/ur5-wrist-stack`](../robotics/ur5-wrist-stack/), whose parts come from three packages.
+
+```bash
+pip install numpy trimesh pycollada        # pycollada only for .dae meshes
+./scripts/urdf_to_stl.py robot.urdf tool0 out.stl \
+    --package cad_parts_description=/opt/ros/lyrical/share/cad_parts_description \
+    --package robotiq_description=/opt/ros/lyrical/share/robotiq_description
+```
+
+`package://NAME/path` in the URDF is read from `DIR/path` of `--package NAME=DIR`. The script prints each mesh's
+bounding box in the root frame and the size of the whole.
