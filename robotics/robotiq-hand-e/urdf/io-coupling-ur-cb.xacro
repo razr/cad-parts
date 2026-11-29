@@ -3,12 +3,16 @@
 
      Fit: its Ø63 recess (3 mm deep, floor at z = -4 mm in the file) takes the male boss of the part below
      (the UR5 camera mount's boss); the boss bottoms on the floor. The parent frame is the end of that boss.
-     Its other side is a Ø73 pocket (floor at z = 7 mm) for the Hand-E's spigot.
+     Its other side is a Ø73 pocket (floor at z = 7 mm, rim at z = 9.9 mm) for the Hand-E. The Hand-E sits on its
+     shoulders: the rim and the raised features inside it touch the Hand-E's shoulder at one distance (measured
+     between the two meshes: 2.0 to 2.2 mm apart when the Hand-E's thin Ø63 centring ring, 5.1 mm long, is put on
+     the pocket floor). The ring is therefore deeper than the pocket in these two meshes and overlaps the floor by
+     about 2.1 mm: check the parts.
      The Ø6 dowel pin hole is at 90 deg in the file; the coupling is turned by -90 deg so that it lies on the
      pin line of the parts below.
 
-     Frames: ${prefix}io_coupling_link (the file's origin), ${prefix}io_coupling_hand_link (the floor of the
-     Hand-E pocket, z = tool axis, x on the pin line). The part is drawn only: no collision geometry. -->
+     Frames: ${prefix}io_coupling_link (the file's origin), ${prefix}io_coupling_hand_link (the top of the rim, the
+     face the Hand-E's shoulder sits on: z = tool axis, x on the pin line). The part is drawn only: no collision geometry. -->
 <robot xmlns:xacro="http://ros.org/wiki/xacro">
 
   <xacro:macro name="io_coupling_ur_cb" params="parent prefix:=''">
@@ -30,7 +34,7 @@
     <joint name="${prefix}io_coupling_hand_joint" type="fixed">
       <parent link="${prefix}io_coupling_link" />
       <child link="${prefix}io_coupling_hand_link" />
-      <origin xyz="0 0 0.007" rpy="0 0 ${pi/2}" />
+      <origin xyz="0 0 0.0099" rpy="0 0 ${pi/2}" />
     </joint>
     <link name="${prefix}io_coupling_hand_link" />
 
