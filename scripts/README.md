@@ -74,11 +74,13 @@ mesh placed as the URDF places it, every joint at zero (or at `--joint NAME=VALU
 [`robotics/ur5-wrist-stack`](../robotics/ur5-wrist-stack/), whose parts come from three packages.
 
 ```bash
-pip install numpy trimesh pycollada        # pycollada only for .dae meshes
+pip install numpy trimesh pycollada        # pycollada only for .dae meshes; --preview also: matplotlib fast-simplification
 ./scripts/urdf_to_stl.py robot.urdf tool0 out.stl \
     --package cad_parts_description=/opt/ros/lyrical/share/cad_parts_description \
     --package robotiq_description=/opt/ros/lyrical/share/robotiq_description
 ```
 
 `package://NAME/path` in the URDF is read from `DIR/path` of `--package NAME=DIR`. The script prints each mesh's
-bounding box in the root frame and the size of the whole.
+bounding box in the root frame and the size of the whole. `--preview out.png` also draws the parts from four sides,
+one colour per link (needs `matplotlib` and `fast-simplification`; the picture uses meshes thinned to 12,000 faces,
+the STL does not).

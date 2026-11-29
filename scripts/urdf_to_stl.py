@@ -2,6 +2,7 @@
 """urdf_to_stl.py - the visual meshes of a URDF subtree, placed as the URDF places them, merged into one STL.
 
     scripts/urdf_to_stl.py <robot.urdf> <root link> <out.stl> [--package NAME=DIR]... [--joint NAME=VALUE]...
+                           [--preview out.png]
 
 The STL is in millimetres, in the frame of <root link> (its origin and axes), with every joint of the
 subtree at zero unless --joint says otherwise (a prismatic joint in m, a revolute one in rad). Only the
@@ -13,7 +14,11 @@ Why a script and not an OpenSCAD file: the parts of one assembly come from sever
 parts of this repository, a camera's description, a gripper's description), and the URDF already says where
 each one is. The STL made from it cannot differ from the robot that RViz draws.
 
-Needs: numpy, trimesh (and pycollada for .dae meshes).  pip install trimesh numpy pycollada
+--preview out.png also draws the parts, one colour per link, from four sides (matplotlib; each mesh is
+thinned to about 12,000 faces for the picture, not for the STL).
+
+Needs: numpy, trimesh (and pycollada for .dae meshes; matplotlib and fast-simplification for --preview).
+    pip install trimesh numpy pycollada matplotlib fast-simplification
 """
 import argparse
 import math
@@ -70,6 +75,42 @@ def load_mesh(path):
     return loaded
 
 
+def preview(meshes, bounds, root, out):
+    """Four views of the parts, one colour per link: out is a PNG. meshes are (link, path, mesh in m); bounds in mm."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+    colors = {}
+    fig = plt.figure(figsize=(16, 12))
+    views = [("isometric", 24, -58), ("side (along y)", 0, -90), ("front (along x)", 0, 0), ("top (along the tool axis)", 90, -90)]
+    drawn = []
+    for link, _, mesh in meshes:
+        m = mesh.copy()
+        m.apply_scale(1000.0)
+        if len(m.faces) > 12000:
+            m = m.simplify_quadric_decimation(face_count=12000)
+        drawn.append((link, m))
+        colors.setdefault(link, plt.cm.tab10(len(colors) % 10))
+    size = bounds[1] - bounds[0]
+    for i, (title, elev, azim) in enumerate(views):
+        ax = fig.add_subplot(2, 2, i + 1, projection="3d")
+        for link, m in drawn:
+            pc = Poly3DCollection(m.vertices[m.faces], facecolor=colors[link], edgecolor="none", alpha=1.0)
+            ax.add_collection3d(pc)
+        ax.set_xlim(bounds[0][0], bounds[1][0]); ax.set_ylim(bounds[0][1], bounds[1][1]); ax.set_zlim(bounds[0][2], bounds[1][2])
+        ax.set_box_aspect(size)
+        ax.view_init(elev=elev, azim=azim)
+        ax.set_title(title)
+        ax.set_xlabel("x mm"); ax.set_ylabel("y mm"); ax.set_zlabel("z mm")
+    handles = [plt.Line2D([0], [0], marker="s", linestyle="", color=c, label=n) for n, c in colors.items()]
+    fig.legend(handles=handles, loc="lower center", ncol=len(handles))
+    fig.suptitle(f"frame of {root}: z along the tool axis, mm")
+    fig.tight_layout(rect=(0, 0.04, 1, 0.97))
+    fig.savefig(out, dpi=110)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("urdf")
@@ -77,6 +118,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--package", action="append", default=[], metavar="NAME=DIR")
     ap.add_argument("--joint", action="append", default=[], metavar="NAME=VALUE")
+    ap.add_argument("--preview", metavar="PNG", help="also draw the parts from four sides")
     args = ap.parse_args()
     packages = dict(p.split("=", 1) for p in args.package)
     values = {k: float(v) for k, v in (j.split("=", 1) for j in args.joint)}
@@ -118,6 +160,9 @@ def main():
     b = merged.bounds
     print(f"{len(meshes)} meshes, {len(merged.faces)} faces -> {args.out}\n"
           f"bbox (mm, frame of {args.root}): {np.round(b[0], 1)} .. {np.round(b[1], 1)}  size {np.round(b[1] - b[0], 1)}")
+    if args.preview:
+        preview(meshes, b, args.root, args.preview)
+        print(f"preview -> {args.preview}")
 
 
 if __name__ == "__main__":
