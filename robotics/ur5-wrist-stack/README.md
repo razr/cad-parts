@@ -38,15 +38,17 @@ the tool axis away from the robot, `+x` toward the lug of the camera mount (the 
 | :--- | :--- | :--- |
 | Camera mount | **−6.0 … 72.5 mm** | its Ø 63.5 × 6 mm skirt slides over the wrist, so it starts 6 mm below the flange face |
 | UR CB coupling | **21.0 … 38.0 mm** | its Ø 63 mm recess sits on the Ø 63 × 8 mm boss of the mount (boss end at `z = 24`) |
-| Hand-E | **35.0 … 139.1 mm** (fingers to **186.1 mm**) | base frame **40.1 mm** from the flange; `ee_link`, the middle of the finger pads, **172.6 mm** |
+| Hand-E | **32.8 … 136.9 mm** (fingers to **183.9 mm**) | base frame **37.9 mm** from the flange, its shoulder on the coupling's rim; `ee_link`, the middle of the finger pads, **170.4 mm** |
 | RealSense D455 | **72.5 … 98.5 mm**, `x = 96.5 … 125.5 mm` | on the bracket's crossbar face, looking along `+z` |
-| **Whole stack** | **163.0 × 124.0 × 192.1 mm** | `x −37.5 … 125.5`, `y −62.0 … 62.0`, `z −6.0 … 186.1` |
+| **Whole stack** | **163.0 × 124.0 × 189.9 mm** | `x −37.5 … 125.5`, `y −62.0 … 62.0`, `z −6.0 … 183.9` |
 
 The mount is the assembly made with the arm at **45°** and the bracket at **0°** (its default).
 
-**Seating is measured from the files, not from a robot.** Each male part is taken to bottom on the floor of the
-female one (the mount's boss is 8 mm long and the coupling's recess 3 mm deep, so a gap stays between their
-shoulders); the Hand-E's spigot on the floor of the coupling's pocket. The rotation about the tool axis is fixed by
+**Seating is measured from the files, not from a robot.** The mount's boss is taken to bottom on the floor of the coupling's recess (the boss is 8 mm long and the recess 3 mm
+deep, so a gap stays between their shoulders). The Hand-E sits with its shoulder on the coupling's rim, with no gap:
+measured between the two meshes, the rim and the raised features inside it touch the Hand-E's shoulder at one distance
+(within 0.3 mm). The Hand-E's Ø 63 mm centring ring, 5.1 mm long, is then 2.2 mm deeper than the coupling's 2.9 mm
+pocket, so the two vendor meshes overlap there: one of them is not exact. The rotation about the tool axis is fixed by
 the Ø 6 mm dowel pin: the lug of the mount is `+x`, the coupling is turned by −90° so its pin hole lies on the same
 line, the Hand-E's fingers close along `x`, and the D455 is rolled with its top toward the tool axis. Check these
 against the real stack before relying on the numbers.
