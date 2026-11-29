@@ -9,8 +9,14 @@
 
      A Ø6 dowel pin through the stack fixes the rotation of every part about the tool axis; the +x of the
      parent frame is the pin line (pin_yaw turns it). Each part's xacro says how it seats; this file only
-     puts them in order. gripper_mount_link is the Hand-E base frame, on the coupling's rim (its shoulder rests there); hand_yaw is the Hand-E's
-     rotation about the tool axis from the pin line (0 keeps the fingers closing along it).
+     puts them in order. gripper_mount_link is the Hand-E base frame, on the coupling's rim (its shoulder rests
+     there). hand_yaw is the Hand-E's rotation about the tool axis from the pin line: pi/2 by default, because
+     that is where its four mounting screws (Robotiq's STEP lists four) meet the four Ø4.2 holes of the coupling
+     (4 of 4 at 90 and 270 degrees, 1 of 4 at 0 and 180: measured between the two meshes). 90 and 270 fit alike:
+     the screw pattern and the contact strips are both symmetric under a half turn. The fingers close along the
+     y of the pin line (x of the Hand-E base frame, turned). The coupling's 2x5 contact block (2.54 mm) and the
+     Hand-E's two strips of 5 contacts (4.5 mm, 19 to 34 mm from the axis) do not coincide at any angle in these
+     two meshes: see the README of robotics/ur5-wrist-stack.
 
      With the Hand-E on it the tcp (0.1325 m past the Hand-E base) is 0.1704 m from tool0. -->
 <robot xmlns:xacro="http://ros.org/wiki/xacro">
@@ -18,7 +24,7 @@
   <xacro:include filename="$(find cad_parts_description)/robotics/ur5-camera-mount/urdf/ur5-camera-mount.xacro" />
   <xacro:include filename="$(find cad_parts_description)/robotics/robotiq-hand-e/urdf/io-coupling-ur-cb.xacro" />
 
-  <xacro:macro name="ur_wrist_stack" params="parent prefix:='' camera_name:=camera pin_yaw:=0.0 hand_yaw:=0.0">
+  <xacro:macro name="ur_wrist_stack" params="parent prefix:='' camera_name:=camera pin_yaw:=0.0 hand_yaw:=${pi/2}">
 
     <xacro:ur5_camera_mount parent="${parent}" prefix="${prefix}" camera_name="${camera_name}" pin_yaw="${pin_yaw}" />
     <xacro:io_coupling_ur_cb parent="${prefix}camera_mount_boss_link" prefix="${prefix}" />
