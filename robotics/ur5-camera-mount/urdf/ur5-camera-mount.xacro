@@ -11,12 +11,15 @@
      Frames: ${prefix}camera_mount_link (the part's origin: bottom face, tool axis z, lug along +x),
              ${prefix}camera_mount_boss_link (the end of the Ø63 x 8 male boss, where the next part's female
              side seats), and the camera's own links named after camera_name.
+     use_nominal_extrinsics: false on the robot (the camera driver publishes the optical frames from the
+     camera's own calibration); true without a driver (a simulation): the description then defines the camera's
+     frames (depth, infrared, color, and their optical frames) with the nominal offsets.
      The part is drawn only: no collision geometry. Units of the stl files are mm. -->
 <robot xmlns:xacro="http://ros.org/wiki/xacro">
 
   <xacro:include filename="$(find realsense2_description)/urdf/_d455.urdf.xacro" />
 
-  <xacro:macro name="ur5_camera_mount" params="parent prefix:='' camera_name:=camera pin_yaw:=0.0">
+  <xacro:macro name="ur5_camera_mount" params="parent prefix:='' camera_name:=camera pin_yaw:=0.0 use_nominal_extrinsics:=false">
 
     <xacro:property name="flange_in_part1" value="0.006" />       <!-- skirt depth -->
     <xacro:property name="boss_top_in_part1" value="0.030" />     <!-- 22 mm collar + 8 mm boss -->
@@ -52,7 +55,7 @@
     <xacro:property name="bracket_face_z" value="0.0785" />
     <xacro:property name="d455_height" value="0.029" />
     <xacro:property name="d455_back_to_screw" value="0.0102" />     <!-- rear face behind the bottom-screw frame -->
-    <xacro:sensor_d455 parent="${prefix}camera_mount_link" name="${camera_name}" use_nominal_extrinsics="false">
+    <xacro:sensor_d455 parent="${prefix}camera_mount_link" name="${camera_name}" use_nominal_extrinsics="${use_nominal_extrinsics}">
       <origin xyz="${bracket_centre_x + d455_height / 2} 0 ${bracket_face_z + d455_back_to_screw}" rpy="0 ${-pi/2} 0" />
     </xacro:sensor_d455>
 

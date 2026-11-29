@@ -24,9 +24,10 @@
   <xacro:include filename="$(find cad_parts_description)/robotics/ur5-camera-mount/urdf/ur5-camera-mount.xacro" />
   <xacro:include filename="$(find cad_parts_description)/robotics/robotiq-hand-e/urdf/io-coupling-ur-cb.xacro" />
 
-  <xacro:macro name="ur_wrist_stack" params="parent prefix:='' camera_name:=camera pin_yaw:=0.0 hand_yaw:=${pi/2}">
+  <xacro:macro name="ur_wrist_stack" params="parent prefix:='' camera_name:=camera pin_yaw:=0.0 hand_yaw:=${pi/2} use_nominal_extrinsics:=false">
 
-    <xacro:ur5_camera_mount parent="${parent}" prefix="${prefix}" camera_name="${camera_name}" pin_yaw="${pin_yaw}" />
+    <xacro:ur5_camera_mount parent="${parent}" prefix="${prefix}" camera_name="${camera_name}" pin_yaw="${pin_yaw}"
+                            use_nominal_extrinsics="${use_nominal_extrinsics}" />
     <xacro:io_coupling_ur_cb parent="${prefix}camera_mount_boss_link" prefix="${prefix}" />
 
     <joint name="${prefix}gripper_mount_joint" type="fixed">
