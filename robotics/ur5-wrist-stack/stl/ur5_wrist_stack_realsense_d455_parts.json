@@ -1,9 +1,65 @@
 {
   "root": "tool0",
-  "units": "mm; axisInRoot is a unit vector; joint values in m or rad",
+  "units": "mm; axisInRoot is a unit vector; joint values in m or rad; colour RGBA 0..1",
+  "body": null,
   "parts": {
+    "camera_mount_link": {
+      "file": "ur5_wrist_stack_realsense_d455.camera_mount_link.stl",
+      "joint": "camera_mount_joint",
+      "type": "fixed",
+      "axisInRoot": null,
+      "lower": null,
+      "upper": null,
+      "color": [
+        0.45,
+        0.47,
+        0.5,
+        1.0
+      ],
+      "faces": 24276
+    },
+    "camera_link": {
+      "file": "ur5_wrist_stack_realsense_d455.camera_link.stl",
+      "joint": "camera_link_joint",
+      "type": "fixed",
+      "axisInRoot": null,
+      "lower": null,
+      "upper": null,
+      "color": null,
+      "faces": 51162
+    },
+    "io_coupling_link": {
+      "file": "ur5_wrist_stack_realsense_d455.io_coupling_link.stl",
+      "joint": "io_coupling_joint",
+      "type": "fixed",
+      "axisInRoot": null,
+      "lower": null,
+      "upper": null,
+      "color": [
+        0.12,
+        0.12,
+        0.13,
+        1.0
+      ],
+      "faces": 186778
+    },
+    "hand_e_base_link": {
+      "file": "ur5_wrist_stack_realsense_d455.hand_e_base_link.stl",
+      "joint": "robotiq_hande_base_joint",
+      "type": "fixed",
+      "axisInRoot": null,
+      "lower": null,
+      "upper": null,
+      "color": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "faces": 9546
+    },
     "hande_left_finger": {
-      "file": "ur5_wrist_stack_realsense_d455_without_fingers.hande_left_finger.stl",
+      "file": "ur5_wrist_stack_realsense_d455.hande_left_finger.stl",
       "joint": "hande_left_finger_joint",
       "type": "prismatic",
       "axisInRoot": [
@@ -13,10 +69,16 @@
       ],
       "lower": 0.0,
       "upper": 0.025,
+      "color": [
+        0.7,
+        0.7,
+        0.7,
+        1.0
+      ],
       "faces": 2756
     },
     "hande_right_finger": {
-      "file": "ur5_wrist_stack_realsense_d455_without_fingers.hande_right_finger.stl",
+      "file": "ur5_wrist_stack_realsense_d455.hande_right_finger.stl",
       "joint": "hande_right_finger_joint",
       "type": "prismatic",
       "axisInRoot": [
@@ -26,6 +88,12 @@
       ],
       "lower": 0.0,
       "upper": 0.025,
+      "color": [
+        0.7,
+        0.7,
+        0.7,
+        1.0
+      ],
       "faces": 5590
     }
   }

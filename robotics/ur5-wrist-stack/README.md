@@ -57,23 +57,36 @@ against the real stack before relying on the numbers.
 
 **The 10-pin connectors do not coincide in these meshes.** The coupling has a block of 10 contacts, 2 columns × 5 rows at 2.54 mm, within 18 mm of the axis. The Hand-E's mating face has two strips of 5 contacts at 4.5 mm, 19 to 34 mm from the axis, 28.5 mm apart; its STEP names no connector and the mesh has no socket at 2.54 mm pitch at any depth. No rotation makes them meet, so the Hand-E's connector is not drawn in the file as the coupling's counterpart.
 
-### Split for a viewer that moves the fingers
+### One STL per link, with RViz's colours, for a viewer
 
-`stl/ur5_wrist_stack_realsense_d455_without_fingers.stl` is the same assembly without the Hand-E's two fingers (271,762 faces), and
-`ur5_wrist_stack_realsense_d455_without_fingers.hande_left_finger.stl` (2,756 faces) and `….hande_right_finger.stl` (5,590) are the
-fingers, each in the same frame (`tool0`, mm) at joint zero (open), so that body plus fingers is the whole stack
-(271,762 + 2,756 + 5,590 = 280,108 faces). `ur5_wrist_stack_realsense_d455_parts.json` names the joint that carries each finger and its
-axis in that frame: the left finger moves along `+y`, the right along `-y`, 0 to 0.025 m each (the right joint mimics the left). A viewer
-moves a finger by `axis * travel`. Made by the same script:
+A viewer that draws the stack with the colours RViz gives it, or moves the fingers, needs the links apart. Next to the merged STL:
+
+| File (`stl/ur5_wrist_stack_realsense_d455.<link>.stl`) | Faces | URDF material (what RViz draws) |
+| :--- | ---: | :--- |
+| `camera_mount_link` | 24,276 | `camera_mount_grey` (0.45, 0.47, 0.50) |
+| `camera_link` (the D455) | 51,162 | none: RViz draws a link without one in its default red (`RVIZ/ShadedRed`) |
+| `io_coupling_link` | 186,778 | `io_coupling_black` (0.12, 0.12, 0.13) |
+| `hand_e_base_link` | 9,546 | (0.1, 0.1, 0.1) |
+| `hande_left_finger` | 2,756 | (0.7, 0.7, 0.7), moves along `+y` |
+| `hande_right_finger` | 5,590 | (0.7, 0.7, 0.7), moves along `-y` |
+
+All in the frame of `tool0`, mm, the fingers at joint zero (open): together they are the whole stack (280,108 faces).
+`ur5_wrist_stack_realsense_d455_parts.json` has, per link, the file, the joint, its type and its axis in that frame
+(a finger moves by `axis * travel`, 0 to 0.025 m, the right joint mimics the left) and the colour. RViz uses a link's URDF
+material over the colours inside its mesh (`RobotLink::assignMaterialsToEntities`, RViz 15.3 / lyrical); the Hand-E's own
+Collada file has other colours, which RViz does not show. Made by the same script, every link a part:
 
 ```bash
-scripts/urdf_to_stl.py robot.urdf tool0 robotics/ur5-wrist-stack/stl/ur5_wrist_stack_realsense_d455_without_fingers.stl \
+scripts/urdf_to_stl.py robot.urdf tool0 robotics/ur5-wrist-stack/stl/ur5_wrist_stack_realsense_d455_rest.stl \
+    --part camera_mount_link --part camera_link --part io_coupling_link --part hand_e_base_link \
     --part hande_left_finger --part hande_right_finger \
+    --part-prefix ur5_wrist_stack_realsense_d455. \
     --parts-json robotics/ur5-wrist-stack/stl/ur5_wrist_stack_realsense_d455_parts.json \
     --package cad_parts_description=... --package realsense2_description=... --package robotiq_description=...
 ```
 
-The URSimX 3D view uses these (ur-ai-sdk, `urcapsx/wrist-stack-3d`).
+(No `_rest.stl` is written: nothing is left over when every link is a part.) The URSimX 3D view uses these (ur-ai-sdk,
+`urcapsx/wrist-stack-3d`).
 
 ---
 

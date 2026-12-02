@@ -2,7 +2,7 @@
 """urdf_to_stl.py - the visual meshes of a URDF subtree, placed as the URDF places them, merged into one STL.
 
     scripts/urdf_to_stl.py <robot.urdf> <root link> <out.stl> [--package NAME=DIR]... [--joint NAME=VALUE]...
-                           [--part LINK]... [--parts-json parts.json] [--preview out.png]
+                           [--part LINK]... [--part-prefix PREFIX] [--parts-json parts.json] [--preview out.png]
 
 The STL is in millimetres, in the frame of <root link> (its origin and axes), with every joint of the
 subtree at zero unless --joint says otherwise (a prismatic joint in m, a revolute one in rad). Only the
@@ -15,10 +15,13 @@ parts of this repository, a camera's description, a gripper's description), and 
 each one is. The STL made from it cannot differ from the robot that RViz draws.
 
 --part LINK leaves the subtree below LINK (the link and everything under it) out of <out.stl> and writes it to
-<out stem>.<LINK>.stl instead, in the same frame and at the same joint values: for a part that a viewer moves by
-itself (a gripper finger). --parts-json says, per part, the file, the joint that carries the part, its type, and
-the joint's axis and limits in the frame of <root link> (what the viewer needs to move the part): the part's
-translation is `axis * value` for a prismatic joint.
+<PREFIX><LINK>.stl instead (PREFIX defaults to "<out stem>."), in the same frame and at the same joint values: for a
+part that a viewer moves by itself (a gripper finger) or colours by itself (a link whose URDF material is not the
+body's). A part may contain another (--part of a link below a --part link): the inner one is cut out of the outer.
+--parts-json says, per part, the file, the joint that carries the part, its type, the joint's axis and limits in the
+frame of <root link> (what the viewer needs to move the part: the translation is `axis * value` for a prismatic
+joint), and the colour (RGBA, 0..1) of the URDF material of the part's first visual that has one, as RViz shows it
+(RViz uses a link's URDF material over the colours inside its mesh); "body" says the same for <out.stl>.
 
 --preview out.png also draws the parts, one colour per link, from four sides (matplotlib; each mesh is
 thinned to about 12,000 faces for the picture, not for the STL).
@@ -28,6 +31,7 @@ Needs: numpy, trimesh (and pycollada for .dae meshes; matplotlib and fast-simpli
 """
 import argparse
 import math
+import os
 import sys
 import xml.etree.ElementTree as ET
 
@@ -126,13 +130,25 @@ def main():
     ap.add_argument("--joint", action="append", default=[], metavar="NAME=VALUE")
     ap.add_argument("--part", action="append", default=[], metavar="LINK",
                     help="write the subtree below LINK to its own STL (repeatable)")
-    ap.add_argument("--parts-json", metavar="JSON", help="describe the --part files and their joints")
+    ap.add_argument("--part-prefix", metavar="PREFIX", help="file name prefix of the --part files (default: the out file's stem and a dot)")
+    ap.add_argument("--parts-json", metavar="JSON", help="describe the --part files, their joints and colours")
     ap.add_argument("--preview", metavar="PNG", help="also draw the parts from four sides")
     args = ap.parse_args()
     packages = dict(p.split("=", 1) for p in args.package)
     values = {k: float(v) for k, v in (j.split("=", 1) for j in args.joint)}
 
     robot = ET.parse(args.urdf).getroot()
+    named_colors = {m.get("name"): m.find("color").get("rgba") for m in robot.findall("material") if m.find("color") is not None}
+
+    def visual_color(visual):
+        """RGBA of the visual's URDF material (inline colour or a named one), or None."""
+        m = visual.find("material")
+        if m is None:
+            return None
+        c = m.find("color")
+        rgba = c.get("rgba") if c is not None else named_colors.get(m.get("name"))
+        return [float(v) for v in rgba.split()] if rgba else None
+
     links = {l.get("name"): l for l in robot.findall("link")}
     children = {}
     for j in robot.findall("joint"):
@@ -145,6 +161,7 @@ def main():
             sys.exit(f"urdf_to_stl: no link {part} in {args.urdf} (--part)")
     parent_joint = {j.find("child").get("link"): j for j in robot.findall("joint")}
     part_axis = {}                                  # part link -> (joint, axis and origin in the root frame)
+    colors = {}                                     # part (None: the body) -> the first URDF material colour
     meshes, todo = [], [(args.root, np.eye(4), None)]
     while todo:
         name, T, part = todo.pop()
@@ -154,7 +171,7 @@ def main():
             Tj = T @ np.linalg.inv(joint_motion(j, values.get(j.get("name"), 0.0)))   # the joint's own frame (root's)
             axis_el = j.find("axis")
             axis = np.array([float(v) for v in axis_el.get("xyz").split()]) if axis_el is not None else np.array([1.0, 0, 0])
-            part_axis[name] = (j, Tj[:3, :3] @ axis)
+            part_axis[name] = (j, Tj[:3, :3] @ axis if j.get("type") != "fixed" else None)
         for visual in links[name].findall("visual"):
             mesh_el = visual.find("geometry/mesh")
             if mesh_el is None:
@@ -166,6 +183,9 @@ def main():
             mesh.apply_transform(np.diag(scale + [1.0]))
             mesh.apply_transform(T @ pose(visual.find("origin")))
             meshes.append((name, path, mesh, part))
+            color = visual_color(visual)
+            if color is not None:
+                colors.setdefault(part, color)
         for j in children.get(name, []):
             todo.append((j.find("child").get("link"),
                          T @ pose(j.find("origin")) @ joint_motion(j, values.get(j.get("name"), 0.0)), part))
@@ -173,10 +193,15 @@ def main():
     if not meshes:
         sys.exit(f"urdf_to_stl: no visual meshes below {args.root}")
     main_meshes = [m for m in meshes if m[3] is None]
-    merged = trimesh.util.concatenate([m for _, _, m, _ in main_meshes])
-    merged.apply_scale(1000.0)                      # m -> mm
-    merged.export(args.out)
+    merged = None
+    if main_meshes:                                 # every link may be a --part: then there is no rest to write
+        merged = trimesh.util.concatenate([m for _, _, m, _ in main_meshes])
+        merged.apply_scale(1000.0)                  # m -> mm
+        merged.export(args.out)
     stem = args.out[:-4] if args.out.lower().endswith(".stl") else args.out
+    prefix = args.part_prefix if args.part_prefix is not None else f"{stem}."
+    if args.part_prefix is not None and "/" not in prefix:
+        prefix = f"{os.path.dirname(args.out) or '.'}/{prefix}"
     parts = {}
     for part in args.part:
         sub = [m for _, _, m, g in meshes if g == part]
@@ -184,28 +209,33 @@ def main():
             sys.exit(f"urdf_to_stl: no visual meshes below {part} (--part)")
         pm = trimesh.util.concatenate(sub)
         pm.apply_scale(1000.0)
-        path = f"{stem}.{part}.stl"
+        path = f"{prefix}{part}.stl"
         pm.export(path)
         j, axis = part_axis[part]
         limit = j.find("limit")
         parts[part] = {"file": path.split("/")[-1], "joint": j.get("name"), "type": j.get("type"),
-                       "axisInRoot": [round(float(v), 6) for v in axis],
+                       "axisInRoot": [round(float(v), 6) for v in axis] if axis is not None else None,
                        "lower": float(limit.get("lower", 0)) if limit is not None else None,
                        "upper": float(limit.get("upper", 0)) if limit is not None else None,
-                       "faces": int(len(pm.faces))}
+                       "color": colors.get(part), "faces": int(len(pm.faces))}
         print(f"  part {part}: {len(pm.faces)} faces -> {path}; joint {j.get('name')} ({j.get('type')}), "
-              f"axis in {args.root} {np.round(axis, 4)}")
+              f"axis in {args.root} {np.round(axis, 4) if axis is not None else '-'}")
     if args.parts_json:
         import json
         with open(args.parts_json, "w") as f:
-            json.dump({"root": args.root, "units": "mm; axisInRoot is a unit vector; joint values in m or rad", "parts": parts}, f, indent=2)
+            json.dump({"root": args.root, "units": "mm; axisInRoot is a unit vector; joint values in m or rad; colour RGBA 0..1",
+                       "body": ({"file": os.path.basename(args.out), "color": colors.get(None), "faces": int(len(merged.faces))}
+                                 if merged is not None else None),
+                       "parts": parts}, f, indent=2)
     for name, path, mesh, group in meshes:
         b = mesh.bounds * 1000.0
         print(f"  {name:24s} {path.split('/')[-1]:36s} bbox mm {np.round(b[0], 1)} .. {np.round(b[1], 1)}"
               + (f"  (part {group})" if group else ""))
-    b = merged.bounds
-    print(f"{len(main_meshes)} meshes, {len(merged.faces)} faces -> {args.out}\n"
-          f"bbox (mm, frame of {args.root}): {np.round(b[0], 1)} .. {np.round(b[1], 1)}  size {np.round(b[1] - b[0], 1)}")
+    whole = trimesh.util.concatenate([m for _, _, m, _ in meshes])
+    whole.apply_scale(1000.0)
+    b = whole.bounds
+    print(f"{len(main_meshes)} meshes{', ' + str(len(merged.faces)) + ' faces -> ' + args.out if merged is not None else ' (none: every link is a part)'}\n"
+          f"all {len(meshes)} meshes, {len(whole.faces)} faces; bbox (mm, frame of {args.root}): {np.round(b[0], 1)} .. {np.round(b[1], 1)}  size {np.round(b[1] - b[0], 1)}")
     if args.preview:
         preview([(n, p_, m) for n, p_, m, _ in meshes], b, args.root, args.preview)
         print(f"preview -> {args.preview}")
