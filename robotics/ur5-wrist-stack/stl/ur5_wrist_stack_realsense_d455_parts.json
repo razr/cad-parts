@@ -1,0 +1,32 @@
+{
+  "root": "tool0",
+  "units": "mm; axisInRoot is a unit vector; joint values in m or rad",
+  "parts": {
+    "hande_left_finger": {
+      "file": "ur5_wrist_stack_realsense_d455_without_fingers.hande_left_finger.stl",
+      "joint": "hande_left_finger_joint",
+      "type": "prismatic",
+      "axisInRoot": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "lower": 0.0,
+      "upper": 0.025,
+      "faces": 2756
+    },
+    "hande_right_finger": {
+      "file": "ur5_wrist_stack_realsense_d455_without_fingers.hande_right_finger.stl",
+      "joint": "hande_right_finger_joint",
+      "type": "prismatic",
+      "axisInRoot": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "lower": 0.0,
+      "upper": 0.025,
+      "faces": 5590
+    }
+  }
+}

@@ -57,6 +57,24 @@ against the real stack before relying on the numbers.
 
 **The 10-pin connectors do not coincide in these meshes.** The coupling has a block of 10 contacts, 2 columns × 5 rows at 2.54 mm, within 18 mm of the axis. The Hand-E's mating face has two strips of 5 contacts at 4.5 mm, 19 to 34 mm from the axis, 28.5 mm apart; its STEP names no connector and the mesh has no socket at 2.54 mm pitch at any depth. No rotation makes them meet, so the Hand-E's connector is not drawn in the file as the coupling's counterpart.
 
+### Split for a viewer that moves the fingers
+
+`stl/ur5_wrist_stack_realsense_d455_without_fingers.stl` is the same assembly without the Hand-E's two fingers (271,762 faces), and
+`ur5_wrist_stack_realsense_d455_without_fingers.hande_left_finger.stl` (2,756 faces) and `….hande_right_finger.stl` (5,590) are the
+fingers, each in the same frame (`tool0`, mm) at joint zero (open), so that body plus fingers is the whole stack
+(271,762 + 2,756 + 5,590 = 280,108 faces). `ur5_wrist_stack_realsense_d455_parts.json` names the joint that carries each finger and its
+axis in that frame: the left finger moves along `+y`, the right along `-y`, 0 to 0.025 m each (the right joint mimics the left). A viewer
+moves a finger by `axis * travel`. Made by the same script:
+
+```bash
+scripts/urdf_to_stl.py robot.urdf tool0 robotics/ur5-wrist-stack/stl/ur5_wrist_stack_realsense_d455_without_fingers.stl \
+    --part hande_left_finger --part hande_right_finger \
+    --parts-json robotics/ur5-wrist-stack/stl/ur5_wrist_stack_realsense_d455_parts.json \
+    --package cad_parts_description=... --package realsense2_description=... --package robotiq_description=...
+```
+
+The URSimX 3D view uses these (ur-ai-sdk, `urcapsx/wrist-stack-3d`).
+
 ---
 
 ## How It Is Made

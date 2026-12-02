@@ -11,7 +11,7 @@ cad-parts/
 │   ├── render_stl.sh                        # Batch-compiles .scad and .step/.stp files into .stl meshes
 │   ├── stl_to_scad.py                       # Generates OpenSCAD wrappers or polyhedrons from .stl files
 │   ├── stl_to_step.sh                       # Converts watertight .stl meshes into .step solids via FreeCAD
-│   └── urdf_to_stl.py                       # Merges the visual meshes of a URDF subtree into one .stl, placed as the URDF places them
+│   └── urdf_to_stl.py                       # Merges the visual meshes of a URDF subtree into one .stl, placed as the URDF places them (`--part LINK` leaves a moving part out into its own file)
 ├── robotics/
 │   ├── ur5-camera-mount/                    # Indexed eye-in-hand camera mount for UR5 (RealSense & Orbbec)
 │   ├── vention-iso50-to-iso80-adaptor/      # Vention ISO 50 to ISO 80 tool flange adaptor (MO-GR-015-0080)
